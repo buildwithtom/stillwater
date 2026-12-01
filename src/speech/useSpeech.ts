@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { localNarrators, narratorFor } from './voices'
 import { restingMouth } from './articulation'
 import { mouthAt, tokenize } from './timing'
 import { recordingFor, recordingWordAt } from './recordings'
@@ -9,6 +10,7 @@ import type { MouthFrame, SpokenWord } from './timing'
 export type SpeechPhase = 'idle' | 'queued' | 'reading' | 'speaking' | 'paused'
 type SpeechView = { phase: SpeechPhase; words: readonly SpokenWord[]; index: number }
 type Session = {
+  preview: boolean
   phase: Exclude<SpeechPhase, 'idle'>
   index: number
   wordAt: number
@@ -24,16 +26,6 @@ type Session = {
 
 const discoveryWindow = 2200
 const empty: SpeechView = { phase: 'idle', words: [], index: -1 }
-
-function chooseVoice(voices: readonly SpeechSynthesisVoice[]) {
-  const score = (voice: SpeechSynthesisVoice) =>
-    (/natural|enhanced|premium/i.test(voice.name) ? 9 : 0) +
-    (/daniel|guy|alex|aaron|oliver|david|arthur/i.test(voice.name) ? 5 : 0) +
-    (voice.default ? 2 : 0) + (voice.lang === 'en-US' || voice.lang === 'en-GB' ? 1 : 0)
-
-  return voices.filter((voice) => voice.localService && /^en(?:[-_]|$)/i.test(voice.lang))
-    .sort((a, b) => score(b) - score(a))[0]
-}
 
 function detach(utterance?: SpeechSynthesisUtterance) {
   if (utterance) {
@@ -51,6 +43,9 @@ export function useSpeech(reducedMotion: boolean) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [discovering, setDiscovering] = useState(Boolean(synthesis))
   const stillDiscovering = useRef(Boolean(synthesis))
+  const settings = useRef({voiceURI:'', rate:0.96})
+  const [preferences, setPreferences] = useState(settings.current)
+  const narrators = localNarrators(voices)
   const [enabled, setEnabled] = useState(true)
   const [notice, setNotice] = useState('')
   const [view, setView] = useState<SpeechView>(empty)
@@ -97,19 +92,28 @@ export function useSpeech(reducedMotion: boolean) {
     }
   }, [synthesis, cancel])
 
-  function play(text: string) {
+  function configure(voiceURI: string, rate: number) {
+    cancel(false)
+    setNotice('')
+    settings.current = {voiceURI, rate}
+    setPreferences(settings.current)
+  }
+
+  function play(text: string, preview = false) {
     cancel(false)
     setNotice('')
     const words = tokenize(text)
     if (!words.length) return
-    const track = enabledRef.current && canPlayRecordings ? recordingFor(text, words.length) : undefined
-    const voice = synthesis ? chooseVoice(synthesis.getVoices()) : undefined
+    const {voiceURI, rate} = settings.current
+    const audible = enabledRef.current || preview
+    const track = audible && !preview && !voiceURI && rate === 0.96 && canPlayRecordings ? recordingFor(text, words.length) : undefined
+    const voice = synthesis ? narratorFor(synthesis.getVoices(), voiceURI) : undefined
     const waitingForVoice = Boolean(synthesis) && !voice && stillDiscovering.current
-    const willSpeak = enabledRef.current && Boolean(track || voice || waitingForVoice)
+    const willSpeak = audible && Boolean(track || voice || waitingForVoice)
     const unavailable = synthesis ? 'No on-device English voice is available.' : 'Speech is unavailable in this browser.'
 
     if (!willSpeak) {
-      if (enabledRef.current) setNotice(unavailable)
+      if (audible) setNotice(unavailable)
       if (reducedMotion) {
         setView({ phase: 'idle', words, index: words.length - 1 })
         return
@@ -118,13 +122,14 @@ export function useSpeech(reducedMotion: boolean) {
 
     const now = performance.now()
     const active: Session = {
+      preview,
       phase: willSpeak ? 'queued' : 'reading',
       index: track ? -1 : 0,
       wordAt: now,
       startedAt: now,
       lastBoundary: -Infinity,
       boundaryIndex: -1,
-      tempo: 1,
+      tempo: 1 / rate,
       pausedAt: 0,
       frame: 0,
     }
@@ -163,7 +168,7 @@ export function useSpeech(reducedMotion: boolean) {
           useSilentTiming(voiceFailure)
         } else if (!active.utterance && synthesis && time >= nextVoiceCheck) {
           nextVoiceCheck = time + 140
-          const readyVoice = chooseVoice(synthesis.getVoices())
+          const readyVoice = narratorFor(synthesis.getVoices(), voiceURI)
           if (readyVoice) startSpeech(readyVoice)
           else if (!stillDiscovering.current || time - now > discoveryWindow) useSilentTiming(unavailable)
         }
@@ -175,8 +180,9 @@ export function useSpeech(reducedMotion: boolean) {
         const word = words[active.index]
         const elapsed = Math.max(0, time - active.wordAt)
         const duration = word.duration * tempo
-        const boundaryGrace = active.boundaryIndex === active.index ? Math.min(90, duration * .22) : 0
-        if (elapsed >= duration + boundaryGrace && active.index < words.length - 1) {
+        // A real word boundary is the best clock. Estimate only for voices that stop sending events.
+        const awaitingBoundary = audible && active.boundaryIndex >= 0 && time - active.lastBoundary < Math.max(850, duration * 2)
+        if (!awaitingBoundary && elapsed >= duration && active.index < words.length - 1) {
           active.index += 1
           active.wordAt = time
           publish()
@@ -200,8 +206,8 @@ export function useSpeech(reducedMotion: boolean) {
       active.startedAt = performance.now()
       utterance.voice = selectedVoice
       utterance.lang = selectedVoice.lang
-      utterance.rate = 0.91
-      utterance.pitch = 0.96
+      utterance.rate = rate
+      utterance.pitch = 1
       active.utterance = utterance
       utterance.onstart = () => {
         if (session.current !== active) return
@@ -221,9 +227,8 @@ export function useSpeech(reducedMotion: boolean) {
         }
         active.boundaryIndex = index
         active.lastBoundary = time
-        if (index < active.index) return
         active.wordAt = time
-        if (index > active.index) {
+        if (index !== active.index) {
           active.index = index
           publish()
         }
@@ -272,7 +277,7 @@ export function useSpeech(reducedMotion: boolean) {
       }
       active.index = 0
       active.startedAt = performance.now()
-      const backup = synthesis ? chooseVoice(synthesis.getVoices()) : undefined
+      const backup = synthesis ? narratorFor(synthesis.getVoices(), voiceURI) : undefined
       if (backup) startSpeech(backup)
       else if (!synthesis || !stillDiscovering.current) useSilentTiming(unavailable)
     }
@@ -349,7 +354,12 @@ export function useSpeech(reducedMotion: boolean) {
     enabled,
     notice,
     canPlayRecordings,
-    voice: chooseVoice(voices),
+    voice: narrators.find(voice => voice.voiceURI === preferences.voiceURI) ?? narrators[0],
+    narrators,
+    preferences,
+    configure,
+    previewing: Boolean(session.current?.preview),
+    stopPreview: () => { if (session.current?.preview) cancel(false) },
     discovering,
     play,
     stop: () => cancel(true),

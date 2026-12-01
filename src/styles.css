@@ -284,3 +284,15 @@ h1 span { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.answer-text, .modal blockquote { overflow-wrap: anywhere; white-space: pre-line; }
+.modal { max-height: 85dvh; overflow-y: auto; }
+.modal blockquote sup { font: 500 .65em system-ui, sans-serif; color: var(--muted); }
+
+.narration-settings { display: grid; gap: 16px; margin-top: 18px; }
+.narration-settings label { display: grid; gap: 5px; color: var(--muted); font-size: .9rem; }
+.narration-settings select {
+  width: 100%; min-height: 42px; padding: 6px 10px; border: 1px solid var(--line);
+  border-radius: 4px; background: var(--paper); color: var(--earth); font: inherit;
+}
+.narration-settings button { justify-self: start; }
