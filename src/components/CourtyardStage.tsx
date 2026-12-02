@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import type { RefObject } from 'react'
-import { Pause, Play, RotateCcw, Square, Volume2, VolumeX } from 'lucide-react'
+import { Pause, Play, RotateCcw, Settings2, Square, Volume2, VolumeX } from 'lucide-react'
 import { captionGroups } from '../speech/timing'
 import type { MouthFrame, SpokenWord } from '../speech/timing'
 import type { SpeechPhase } from '../speech/useSpeech'
@@ -13,7 +13,7 @@ const LiveScene = lazy(() => import('../scene/CourtyardScene'))
 const labels: Record<AvatarState, string> = {
   idle: '',
   listening: 'Listening',
-  thinking: 'Reflecting',
+  thinking: '',
   speaking: 'Speaking',
 }
 
@@ -32,6 +32,7 @@ type CourtyardProps = {
   voiceAvailable: boolean
   voiceOn: boolean
   onVoice: () => void
+  onNarration: () => void
   replay: () => void
   pause: () => void
   stop: () => void
@@ -39,7 +40,7 @@ type CourtyardProps = {
 
 export function CourtyardStage({
   state, reducedMotion, mouth, phase, words, index, notice, hasResponse,
-  voiceLabel, voiceAvailable, voiceOn, onVoice, replay, pause, stop,
+  voiceLabel, voiceAvailable, voiceOn, onVoice, onNarration, replay, pause, stop,
 }: CourtyardProps) {
   const [sceneStatus, setSceneStatus] = useState<SceneStatus>('loading')
   const caption = captionGroups(words).find((group) => index >= group.start && index < group.start + group.words.length)
@@ -75,7 +76,6 @@ export function CourtyardStage({
         )}
       </div>
       <div className="stage-toolbar">
-        <p className="stage-disclosure">Simulated biblical reflection</p>
         <div className="stage-controls">
           {hasResponse && (
             <div className="playback" aria-label="Voice playback">
@@ -91,10 +91,12 @@ export function CourtyardStage({
               </button>
             </div>
           )}
-          <button type="button" className="voice-button" aria-pressed={voiceAvailable && voiceOn}
+          <button type="button" className="icon-button" aria-label={voiceLabel} title={voiceLabel} aria-pressed={voiceAvailable && voiceOn}
             disabled={!voiceAvailable} onClick={onVoice}>
             {voiceAvailable && voiceOn ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
-            {voiceLabel}
+          </button>
+          <button type="button" className="icon-button" title="Narration settings" aria-label="Narration settings" onClick={onNarration}>
+            <Settings2 size={17} aria-hidden="true" />
           </button>
         </div>
         {notice && <p className="voice-notice" role="status">{notice}</p>}

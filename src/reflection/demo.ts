@@ -1,3 +1,4 @@
+import { suggestions } from './topics'
 import type { VerseId } from './scripture'
 import narration from './narration.json'
 
@@ -19,45 +20,35 @@ type Topic = {
 
 export const topics = [
   {
-    id: 'loneliness',
-    label: 'I feel alone',
-    prompt: 'I feel lonely and wonder if my friends still care about me.',
+    ...suggestions[0],
     match: [/\b(lone(?:ly|liness)|isolat\w*|alone|friend\w*|forgotten|left out|no one cares|nobody (?:cares|loves|likes)|don't love me|abandon\w*)\b/],
     reply: narration.loneliness.reply,
     followUp: narration.loneliness.followUp,
     verses: ['brokenHeart', 'love'],
   },
   {
-    id: 'anxiety',
-    label: 'I’m worried about the future',
-    prompt: 'I’m anxious and worried about the future.',
+    ...suggestions[1],
     match: [/\b(anxio\w*|anxiety|worr\w*|future|overwhelm\w*|uncertain\w*|scared|fear\w*|panic)\b/],
     reply: narration.anxiety.reply,
     followUp: narration.anxiety.followUp,
     verses: ['tomorrow'],
   },
   {
-    id: 'forgiveness',
-    label: 'I’m struggling to forgive',
-    prompt: 'I’m struggling to forgive someone who hurt me.',
+    ...suggestions[2],
     match: [/\b(forgiv\w*|grudge\w*|resent\w*|betray\w*|hold a grudge|hurt me)\b/],
     reply: narration.forgiveness.reply,
     followUp: narration.forgiveness.followUp,
     verses: ['forgiving'],
   },
   {
-    id: 'failure',
-    label: 'I feel like I’ve failed',
-    prompt: 'I feel like a failure.',
+    ...suggestions[3],
     match: [/\b(fail\w*|mistake\w*|disappoint\w*|not good enough|worthless|messed up|let (?:someone|them|everyone) down)\b/],
     reply: narration.failure.reply,
     followUp: narration.failure.followUp,
     verses: ['upheld'],
   },
   {
-    id: 'gratitude',
-    label: 'I want to practice gratitude',
-    prompt: 'I want to pause and practice gratitude.',
+    ...suggestions[4],
     match: [/\b(gratitude|grateful|thank\w*|appreciat\w*|blessings?)\b/],
     reply: narration.gratitude.reply,
     followUp: narration.gratitude.followUp,

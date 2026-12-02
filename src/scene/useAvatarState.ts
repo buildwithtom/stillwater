@@ -13,7 +13,7 @@ export function useAvatarState(phase: SpeechPhase, reflectionId: number, composi
   }, [reflectionId, reducedMotion])
 
   if (phase === 'speaking') return 'speaking'
-  if (phase === 'queued' || phase === 'reading' || reflectionId !== settledReflection) return 'thinking'
+  if (phase === 'queued' || phase === 'reading' || (reflectionId !== 0 && reflectionId !== settledReflection)) return 'thinking'
   if (composing) return 'listening'
   return 'idle'
 }
