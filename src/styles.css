@@ -42,7 +42,7 @@ svg { flex-shrink: 0; }
   font: 490 1.85rem/1 var(--serif);
   letter-spacing: -.04em;
 }
-.about-button, .voice-button {
+.about-button {
   min-height: 44px;
   border: 0;
   background: transparent;
@@ -50,7 +50,7 @@ svg { flex-shrink: 0; }
   color: var(--muted);
   font-size: .875rem;
 }
-.about-button:hover, .voice-button:hover:not(:disabled) {
+.about-button:hover {
   color: var(--earth);
   text-decoration: underline;
   text-underline-offset: .24em;
@@ -115,17 +115,15 @@ svg { flex-shrink: 0; }
   gap: 0 14px;
   padding-top: 3px;
 }
-.stage-disclosure, .voice-notice {
+.voice-notice {
   margin: 0;
   color: var(--muted);
   font-size: .8125rem;
   line-height: 1.4;
 }
 .voice-notice { width: 100%; padding-bottom: 8px; }
-.stage-controls, .playback, .voice-button { display: flex; align-items: center; }
+.stage-controls, .playback { display: flex; align-items: center; }
 .stage-controls { margin-inline-start: auto; gap: 12px; }
-.voice-button { gap: 6px; }
-.voice-button:disabled { color: #6e665a; }
 .icon-button {
   width: 40px;
   height: 44px;
@@ -193,8 +191,6 @@ h1 span { display: block; }
   color: var(--muted);
 }
 
-.suggestions { margin-top: 25px; }
-.suggestions ul { margin: 5px 0 0; padding: 0; list-style: none; }
 .eyebrow { color: var(--muted); font-size: .875rem; font-weight: 550; line-height: 1.4; margin: 0; }
 .topic {
   display: block;
@@ -216,6 +212,16 @@ h1 span { display: block; }
 .user-prompt { margin: 0 0 13px; font-size: .875rem; overflow-wrap: anywhere; color: var(--muted); }
 .user-prompt span { font-weight: 630; padding-inline-end: 8px; }
 .answer-text { margin: 7px 0 8px; font: 475 1.22rem/1.45 var(--serif); }
+.reply-loader { vertical-align: middle; color: var(--olive-dark); }
+@media (prefers-reduced-motion: no-preference) {
+  .reply-loader circle { animation: reply-pulse 1.4s ease-in-out infinite; }
+  .reply-loader circle:nth-of-type(2) { animation-delay: .16s; }
+  .reply-loader circle:nth-of-type(3) { animation-delay: .32s; }
+}
+@keyframes reply-pulse {
+  0%, 75%, 100% { opacity: .4; }
+  35% { opacity: 1; }
+}
 .references { display: flex; flex-wrap: wrap; gap: 4px 19px; }
 .reference {
   min-height: 40px;
@@ -274,7 +280,6 @@ h1 span { display: block; }
   h1 span { display: inline-block; }
   .intro-copy { margin-top: 9px; max-width: none; }
   .composer { margin-top: 20px; }
-  .suggestions { margin-top: 21px; }
   .topic { min-height: 44px; }
   .stage-controls { gap: 6px; }
 }

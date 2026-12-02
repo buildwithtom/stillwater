@@ -15,7 +15,7 @@ export function App() {
   const { exchange, send, busy, cancel } = useReflection()
   const speech = useSpeech(reducedMotion)
   const voiceAvailable = Boolean(speech.voice)
-  const voiceLabel = voiceAvailable ? (speech.enabled ? 'Voice on' : 'Voice off')
+  const voiceLabel = voiceAvailable ? 'Read replies aloud'
     : speech.discovering ? 'Checking voice…' : 'Voice unavailable'
   const canReplay = exchange?.state === 'complete'
   const avatar = useAvatarState(speech.phase, exchange?.state === 'complete' ? exchange.id : 0, composing, reducedMotion)

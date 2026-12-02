@@ -13,7 +13,7 @@ const LiveScene = lazy(() => import('../scene/CourtyardScene'))
 const labels: Record<AvatarState, string> = {
   idle: '',
   listening: 'Listening',
-  thinking: 'Reflecting',
+  thinking: '',
   speaking: 'Speaking',
 }
 
@@ -76,7 +76,6 @@ export function CourtyardStage({
         )}
       </div>
       <div className="stage-toolbar">
-        <p className="stage-disclosure">AI-generated biblical reflection</p>
         <div className="stage-controls">
           {hasResponse && (
             <div className="playback" aria-label="Voice playback">
@@ -92,10 +91,9 @@ export function CourtyardStage({
               </button>
             </div>
           )}
-          <button type="button" className="voice-button" aria-pressed={voiceAvailable && voiceOn}
+          <button type="button" className="icon-button" aria-label={voiceLabel} title={voiceLabel} aria-pressed={voiceAvailable && voiceOn}
             disabled={!voiceAvailable} onClick={onVoice}>
             {voiceAvailable && voiceOn ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
-            {voiceLabel}
           </button>
           <button type="button" className="icon-button" title="Narration settings" aria-label="Narration settings" onClick={onNarration}>
             <Settings2 size={17} aria-hidden="true" />

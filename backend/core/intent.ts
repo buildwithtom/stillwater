@@ -1,8 +1,6 @@
 import { references } from './scripture.js'
 import type { ChatProvider, Turn } from './types.js'
 
-export type Intent = 'conversation' | 'scripture'
-
 export function isSmallTalk(question: string) {
   const words = question.toLowerCase().normalize('NFKC').replace(/[’']/g, '')
     .replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim()

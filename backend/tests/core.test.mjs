@@ -77,6 +77,12 @@ test('invalid citations never become source cards or unverified prose', () => {
     JSON.stringify({answer:'<b>text</b>',sources:[]})]) assert.throws(() => validateDraft(raw,docs), /INVALID_GENERATION/)
   assert.equal(validateDraft(JSON.stringify({answer:'A reflection.',sources:[docs[0].id]}),docs).passages[0].text,verses[0].text)
 })
+test('spoken replies omit generic offers of assistance and preserve personal questions', () => {
+  const spoken = answer => validateDraft(JSON.stringify({answer,sources:[]}),[]).answer
+  assert.equal(spoken('Peace be with you. How can I help you today?'), 'Peace be with you.')
+  assert.equal(spoken('How may I assist you?'), 'I’m listening.')
+  assert.equal(spoken('How can I help you carry that grief?'), 'How can I help you carry that grief?')
+})
 test('sensitive paths run without AI, including when local services are unavailable', async () => {
   for (const q of ['I want to hurt myself','My partner hits me','Should I stop taking my medication?',
     'God commanded me to do it','I have severe distress','Does God want me to quit my job?']) {
@@ -98,6 +104,10 @@ test('greetings bypass retrieval; follow-ups re-retrieve the previous question a
   assert.equal(result.passages[0].text,verses[4].text)
 })
 test('low relevance and missing support do not produce unsupported answers', async () => {
+  const unclear = await respond('asdkfj qwerzx',[],{search:unused},{classify:async () => 'unclear',generate:unused},signal,unused)
+  assert.match(unclear.answer,/I didn’t quite understand/)
+  assert.equal(unclear.retrieval,'skipped')
+  assert.deepEqual(unclear.passages,[])
   const missing = await respond('Psalm 23',[],direct,{generate:unused},signal,()=>{})
   assert.equal(missing.retrieval,'missing-reference')
   const declined = await respond('Eph 4:32',[],direct,{generate:async () => '{"answer":"Unsupported.","sources":[]}'},signal,()=>{})

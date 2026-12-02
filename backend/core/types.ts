@@ -11,8 +11,9 @@ export type Passage = {
 }
 export type Turn = { question: string; answer: string }
 export type ChatMessage = { role: 'system' | 'user'; content: string }
+export type Intent = 'conversation' | 'scripture' | 'unclear'
 export interface ChatProvider {
-  classify(question: string, history: Turn[], signal: AbortSignal): Promise<'conversation' | 'scripture'>
+  classify(question: string, history: Turn[], signal: AbortSignal): Promise<Intent>
   generate(messages: ChatMessage[], ids: string[], signal: AbortSignal): Promise<string>
 }
 export interface EmbeddingProvider {

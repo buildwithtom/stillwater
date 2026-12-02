@@ -7,7 +7,7 @@ export function publicError(error, cfg) {
     LOCAL_MODEL_REQUIRED:[503,'Select an installed local model. Remote models are disabled.'],
     INDEX_REQUIRED:[503,'Build the local scripture index with npm run rag:index, then restart the app.'],
     CORPUS_REQUIRED:[503,'Import the World English Bible with npm run rag:ingest, then restart the app.'],
-    INVALID_GENERATION:[422,'I couldn’t verify the reflection and its sources. Please retry or ask about a specific verse.'],
+    INVALID_GENERATION:[422,'I don’t want to give you an answer I’m unsure of, my friend.'],
     INVALID_VECTOR:[503,'The embedding dimensions are incompatible. Check the local model and rebuild the index.'],
     TIMEOUT:[504,'The local runtime took too long. Retry or select the smaller chat model.'],
     BAD_REQUEST:[400,'Send a question of 1–1,000 characters and at most three short history turns.'],
